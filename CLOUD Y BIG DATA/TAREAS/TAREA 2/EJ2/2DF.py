@@ -14,7 +14,8 @@ top = (lines
     .withColumn("recurso", F.split(F.col("recurso_raw"), r"\?").getItem(0))
     .groupBy("recurso")
     .count()
-    .orderBy(F.desc("count"))
+    #.orderBy(F.desc("count"))
+    .orderBy(F.desc("count"), F.asc("recurso")) #TODO asi ordenado
     .limit(100)
     )
 

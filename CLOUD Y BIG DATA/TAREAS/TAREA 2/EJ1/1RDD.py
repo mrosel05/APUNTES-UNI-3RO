@@ -1,5 +1,5 @@
 from pyspark import SparkConf, SparkContext
-import re, sys
+import sys
 
 conf = SparkConf().setAppName('GrepDistribuido')
 sc = SparkContext.getOrCreate(conf)
