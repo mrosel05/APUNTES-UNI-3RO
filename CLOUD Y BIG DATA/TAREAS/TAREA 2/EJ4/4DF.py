@@ -18,4 +18,4 @@ ind = (lines
     ))
     )
 
-ind.coalesce(1).write.text(sys.argv[2])
+ind.write.text(sys.argv[2])

@@ -1,0 +1,27 @@
+# EJ1
+gcloud dataproc jobs submit pyspark --cluster micluster 1RDD.py -- \
+gs://cloudandbigdata/Gutenberg gs://$GOOGLE_CLOUD_PROJECT/t2/ej1rdd/ zoroaster
+
+gcloud dataproc jobs submit pyspark --cluster micluster 1DF.py -- \
+gs://cloudandbigdata/Gutenberg gs://$GOOGLE_CLOUD_PROJECT/t2/ej1df/ zoroaster
+
+# EJ2
+gcloud dataproc jobs submit pyspark --cluster micluster 2RDD.py -- \
+gs://cloudandbigdata/access_log gs://$GOOGLE_CLOUD_PROJECT/t2/ej2rdd/
+
+gcloud dataproc jobs submit pyspark --cluster micluster 2DF.py -- \
+gs://cloudandbigdata/access_log gs://$GOOGLE_CLOUD_PROJECT/t2/ej2df/
+
+# EJ3
+gcloud dataproc jobs submit pyspark --cluster micluster 3RDD.py -- \
+gs://cloudandbigdata/Kindle_Store.csv gs://$GOOGLE_CLOUD_PROJECT/t2/ej3rdd/
+
+gcloud dataproc jobs submit pyspark --cluster micluster 3DF.py -- \
+gs://cloudandbigdata/Kindle_Store.csv gs://$GOOGLE_CLOUD_PROJECT/t2/ej3df/
+
+# EJ4
+gcloud dataproc jobs submit pyspark --cluster micluster 4RDD.py -- \
+gs://cloudandbigdata/ml-latest/ratings.csv gs://$GOOGLE_CLOUD_PROJECT/t2/ej4rdd/
+
+gcloud dataproc jobs submit pyspark --cluster micluster 4DF.py -- \
+gs://cloudandbigdata/ml-latest/ratings.csv gs://$GOOGLE_CLOUD_PROJECT/t2/ej4df/

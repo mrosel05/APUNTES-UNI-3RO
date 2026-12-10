@@ -1,14 +1,10 @@
-/*
- *  chardev.c: Creates a read-only char device that says how many times
- *  you've read from the dev file
- */
-
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/init.h>
 #include <linux/fs.h>
 #include <linux/uaccess.h>	/* for copy_to_user */
 #include <linux/cdev.h>
+#include <linux/string.h>
 
 /*
  *  Prototypes
@@ -41,12 +37,12 @@ static struct file_operations fops = {
 /*
  * This function is called when the module is loaded
  */
-static int chardev_init(void)
+static int buffermod_init(void)
 {
-    msg[0] = '\0';
     int major;		/* Major number assigned to our device driver */
     int minor;		/* Minor number assigned to the associated character device */
     int ret;
+    msg[0] = '\0';
 
     /* Get available (major,minor) range */
     if ((ret=alloc_chrdev_region (&start, 0, 1,DEVICE_NAME))) {
@@ -85,7 +81,7 @@ static int chardev_init(void)
 /*
  * This function is called when the module is unloaded
  */
-static void chardev_exit(void)
+static void buffermod_exit(void)
 {
     /* Destroy chardev */
     if (chardev)
@@ -138,7 +134,7 @@ device_write(struct file *filp, const char *buff, size_t len, loff_t * off)
     return len;
 }
 
-module_init(chardev_init);
-module_exit(chardev_exit);
+module_init(buffermod_init);
+module_exit(buffermod_exit);
 
 MODULE_LICENSE("GPL");

@@ -5,8 +5,6 @@
 #include <linux/kernel.h>   // Needed for KERN_ALERT
 #include <linux/init.h>     // Needed for the macros
 
-MODULE_LICENSE("GPL");
-
 static int hello_init(void)
 {
     printk(KERN_INFO "Hello world.\n");

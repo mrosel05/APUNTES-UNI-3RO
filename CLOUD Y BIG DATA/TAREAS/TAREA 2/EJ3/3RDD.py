@@ -26,5 +26,4 @@ minMaxC = (lines
 
 (minMaxC
     .map(lambda l: f"{l[0]}\t{l[1][0]}, {l[1][1]}, {l[1][2]}")
-    .coalesce(1)
     .saveAsTextFile(sys.argv[2]))

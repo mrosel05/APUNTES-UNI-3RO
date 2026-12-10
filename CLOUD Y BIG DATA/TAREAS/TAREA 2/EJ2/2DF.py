@@ -14,10 +14,9 @@ top = (lines
     .withColumn("recurso", F.split(F.col("recurso_raw"), r"\?").getItem(0))
     .groupBy("recurso")
     .count()
-    #.orderBy(F.desc("count"))
-    .orderBy(F.desc("count"), F.asc("recurso")) #TODO asi ordenado
+    .orderBy(F.desc("count"))
     .limit(100)
     )
 
 top.select(F.concat_ws(" ", F.col("recurso"), F.col("count"))
-           ).coalesce(1).write.text(sys.argv[2])
+           ).write.text(sys.argv[2])

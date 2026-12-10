@@ -1,0 +1,77 @@
+# Tarea 3 - Comandos para los trabajos de Dataflow
+# Ejecutar desde la carpeta TAREA 3 (la que contiene EJ1, EJ2, EJ3 y EJ4).
+# --output-dir es el prefijo de escritura: no poner barra final.
+
+# ---------------------------------------------------------------------------
+# 1. Preparacion (solo la primera vez)
+# ---------------------------------------------------------------------------
+pip install pyopenssl
+pip install "apache-beam[gcp]"
+gcloud services enable dataflow
+
+export PROJECT=$GOOGLE_CLOUD_PROJECT
+export REGION=europe-southwest1
+export TEMP=gs://$PROJECT/tmp/
+
+# Si hay que repetir algun trabajo, borrar antes su salida:
+# gcloud storage rm -r gs://$PROJECT/t3/ej1/
+# gcloud storage rm -r gs://$PROJECT/t3/ej2/
+# gcloud storage rm -r gs://$PROJECT/t3/ej3/
+# gcloud storage rm -r gs://$PROJECT/t3/ej4/
+
+
+# ---------------------------------------------------------------------------
+# 2. Trabajo EJ1: grep distribuido
+# ---------------------------------------------------------------------------
+python3 EJ1/1Beam.py --runner DataflowRunner \
+    --project $PROJECT --region $REGION \
+    --temp_location $TEMP --machine_type n2-standard-2 \
+    --input-file 'gs://cloudandbigdata/Gutenberg/*' \
+    --output-dir gs://$PROJECT/t3/ej1/output \
+    --word zoroaster
+
+
+# ---------------------------------------------------------------------------
+# 3. Trabajo EJ2: top 100 de recursos
+# ---------------------------------------------------------------------------
+python3 EJ2/2Beam.py --runner DataflowRunner \
+    --project $PROJECT --region $REGION \
+    --temp_location $TEMP --machine_type n2-standard-2 \
+    --input-file gs://cloudandbigdata/access_log \
+    --output-dir gs://$PROJECT/t3/ej2/output
+
+
+# ---------------------------------------------------------------------------
+# 4. Trabajo EJ3: minimo, maximo y cuenta por ASIN
+# ---------------------------------------------------------------------------
+python3 EJ3/3Beam.py --runner DataflowRunner \
+    --project $PROJECT --region $REGION \
+    --temp_location $TEMP --machine_type n2-standard-2 \
+    --input-file gs://cloudandbigdata/Kindle_Store.csv \
+    --output-dir gs://$PROJECT/t3/ej3/output
+
+
+# ---------------------------------------------------------------------------
+# 5. Trabajo EJ4: media e indice invertido
+# ---------------------------------------------------------------------------
+python3 EJ4/4Beam.py --runner DataflowRunner \
+    --project $PROJECT --region $REGION \
+    --temp_location $TEMP --machine_type n2-standard-2 \
+    --input-file gs://cloudandbigdata/ml-latest/ratings.csv \
+    --output-dir gs://$PROJECT/t3/ej4/output
+
+
+# ---------------------------------------------------------------------------
+# 6. Comprobar resultados
+# ---------------------------------------------------------------------------
+gcloud storage ls -l gs://$PROJECT/t3/ej1/
+gcloud storage cat gs://$PROJECT/t3/ej1/*
+
+gcloud storage ls -l gs://$PROJECT/t3/ej2/
+gcloud storage cat gs://$PROJECT/t3/ej2/*
+
+gcloud storage ls -l gs://$PROJECT/t3/ej3/
+gcloud storage cat gs://$PROJECT/t3/ej3/*
+
+gcloud storage ls -l gs://$PROJECT/t3/ej4/
+gcloud storage cat gs://$PROJECT/t3/ej4/*

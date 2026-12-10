@@ -19,12 +19,10 @@ ind = (lines
     ))
     .reduceByKey(lambda a, b: (a[0] + b[0], a[1] + b[1]))
     .map(lambda kv: (f"{kv[1][0] / kv[1][1]:.1f}", [kv[0]])) # (media con 1 decimal, [id]) 
-    .reduceByKey(lambda a, b: a + b)                         # Concatenacion              
-    #.map(lambda kv: (kv[0], sorted(kv[1], key=int)))
-    #TODO sin esto no ordena. Tocaria ordenar tambien en el 4DF. 
+    .reduceByKey(lambda a, b: a + b)                         # Concatenacion   
+    .sortByKey()
     )
 
 (ind
     .map(lambda kv: f"{kv[0]}\t[{', '.join(kv[1])}]")
-    .coalesce(1)
     .saveAsTextFile(sys.argv[2]))

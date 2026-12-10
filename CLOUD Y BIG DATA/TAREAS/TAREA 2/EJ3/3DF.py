@@ -16,4 +16,4 @@ minMaxC = (lines
             F.concat_ws(", ", F.col("primera"), F.col("ultima"), F.col("num"))))
     )
 
-minMaxC.coalesce(1).write.text(sys.argv[2])
+minMaxC.write.text(sys.argv[2])

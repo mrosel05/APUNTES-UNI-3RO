@@ -18,8 +18,7 @@ top = (lines
     .filter(lambda r: r is not None)
     .map(lambda word: (word, 1))
     .reduceByKey(lambda a, b: a + b)
-    #.top(100, lambda x: x[1])
-    .takeOrdered(100, key=lambda x: (-x[1], x[0])) #TODO asi ordenado
+    .top(100, lambda x: x[1])
     )
 
 sc.parallelize([f"{r} {c}" for r, c in top], 1).saveAsTextFile(sys.argv[2])
