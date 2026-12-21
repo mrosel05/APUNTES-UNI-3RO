@@ -1,3 +1,12 @@
+/*
+ * Práctica 1 - Ejercicio 1.6: paso de parámetros por referencia.
+ *
+ * CÓDIGO DE PARTIDA CON UN ERROR INTENCIONADO:
+ * sumC() devuelve &r, la dirección de una variable local. Al terminar la
+ * función esa zona de pila deja de ser válida (puntero colgante).
+ * El ejercicio pide corregirlo para que zc sea correcto.
+ */
+
 #include <stdio.h>
 
 /* Structured data type */
@@ -48,8 +57,12 @@ struct _complex_ * sumC( struct _complex_* a,  struct _complex_* b)
 	r.re = a->re + b->re;
 	r.im = a->im + b->im;
 
-	// We modify the first argument
+	/* Modificamos el primer argumento: como se pasa por referencia,
+	 * el cambio sí afecta a xc en main. */
 	a->re = 12.5;
 	a->im = 13.4;
+
+	/* ERROR: r es local; al volver de sumC() esa dirección deja de ser
+	 * válida. zc queda apuntando a memoria de pila que ya no existe. */
 	return &r;
 }

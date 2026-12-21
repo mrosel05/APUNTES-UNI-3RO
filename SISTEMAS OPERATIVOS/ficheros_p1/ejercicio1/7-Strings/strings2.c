@@ -1,3 +1,10 @@
+/*
+ * Práctica 1 - Ejercicio 1.7: copia y modificación de cadenas.
+ *
+ * Muestra por qué "dst = org" no copia una cadena, cómo hacer que un
+ * puntero apunte a otra cadena y una función que pasa a mayúsculas.
+ */
+
 #include <stdio.h>
 #include <string.h>
 

@@ -1,3 +1,10 @@
+/*
+ * Práctica 2 - Ejercicio 3B.1: escritura de registros en binario.
+ *
+ * Uso: ./write_records_bin <fichero_salida>
+ * Escribe cada SimpleRecord con fwrite() usando sizeof(SimpleRecord).
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,7 +30,7 @@ int main(int argc, char* argv[]){
 
     FILE* file;
     if((file = fopen(argv[1], "w")) == NULL){
-        fprintf(stderr, "Unable to open the file");
+        fprintf(stderr, "Unable to open the file\n");
         exit(1);
     }
 

@@ -1,3 +1,11 @@
+/*
+ * Práctica 1 - Ejercicio 1.5: punteros.
+ *
+ * Muestra los operadores *, & y la diferencia entre la dirección de un
+ * puntero y la dirección a la que apunta. Incluye un acceso a una dirección
+ * arbitraria que provoca un error en tiempo de ejecución.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 

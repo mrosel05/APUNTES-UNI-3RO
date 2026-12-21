@@ -1,3 +1,6 @@
+# Práctica 3 - Ejercicio 1.
+# Regla genérica: compila todos los .c del directorio y limpia con make clean.
+
 SRC = $(wildcard *.c)
 TARGETS = $(SRC:%.c=%)
 

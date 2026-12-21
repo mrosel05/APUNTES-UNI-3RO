@@ -1,3 +1,6 @@
+# Práctica 6.
+# Compila cocinero y salvaje con pthreads y enlaza con -lrt para shm_open.
+
 SRC = $(wildcard *.c)
 BIN = $(SRC:%.c=%)
 OBJ = $(SRC:%.c=%.o)

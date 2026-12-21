@@ -1,3 +1,11 @@
+/*
+ * Práctica 2 - Ejercicio 2: lectura de cadenas terminadas en '\0'.
+ *
+ * Uso: ./read_strings <fichero>
+ * loadstr() localiza el final de la cadena, retrocede con fseek(), reserva
+ * memoria y lee la cadena completa. main() la imprime y la libera.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

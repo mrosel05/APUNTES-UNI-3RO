@@ -1,3 +1,29 @@
+/*
+ * buffermod.c - Buffer de 512 bytes accesible como dispositivo de caracteres.
+ *
+ * Compilación:
+ *   make
+ *
+ * Carga:
+ *   sudo insmod buffermod.ko
+ *
+ * Crear el fichero de dispositivo:
+ *   sudo dmesg | tail
+ *   sudo mknod -m 666 /dev/buffermod c <major> 0
+ *
+ * Prueba:
+ *   cat /dev/buffermod                  // vacío
+ *   echo cool_string > /dev/buffermod
+ *   cat /dev/buffermod                  // cool_string
+ *   cat /dev/buffermod                  // cool_string
+ *   echo cooler string > /dev/buffermod
+ *   cat /dev/buffermod                  // cooler string
+ *
+ * Limpieza:
+ *   sudo rm /dev/buffermod
+ *   sudo rmmod buffermod
+ */
+
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/init.h>
@@ -7,7 +33,8 @@
 #include <linux/string.h>
 
 /*
- *  Prototypes
+ * Prototipos de las operaciones del dispositivo. buffermod solo necesita
+ * read y write; no implementa open ni release.
  */
 static ssize_t device_read(struct file *, char *, size_t, loff_t *);
 static ssize_t device_write(struct file *, const char *, size_t, loff_t *);
@@ -17,7 +44,9 @@ static ssize_t device_write(struct file *, const char *, size_t, loff_t *);
 #define MAX_BYTES 512
 
 /*
- * Global variables are declared as static, so are global within the file.
+ * Variables globales del módulo (static: visibles solo en este fichero).
+ * msg contiene el último texto escrito por el usuario y está terminado
+ * siempre en '\0'. MAX_BYTES incluye ese terminador.
  */
 
 static dev_t start;
@@ -35,7 +64,10 @@ static struct file_operations fops = {
 };
 
 /*
- * This function is called when the module is loaded
+ * Se ejecuta al cargar el módulo (insmod).
+ *   1. Reserva un rango de números major/minor.
+ *   2. Crea y registra la estructura cdev con sus operaciones.
+ *   3. Imprime en el log el comando mknod que debe ejecutar el usuario.
  */
 static int buffermod_init(void)
 {
@@ -79,7 +111,8 @@ static int buffermod_init(void)
 }
 
 /*
- * This function is called when the module is unloaded
+ * Se ejecuta al descargar el módulo (rmmod). El orden de limpieza es el
+ * inverso al de creación: primero el cdev y después el rango major/minor.
  */
 static void buffermod_exit(void)
 {
@@ -94,8 +127,14 @@ static void buffermod_exit(void)
 }
 
 /*
- * Called when a process, which already opened the dev file, attempts to
- * read from it.
+ * read(): copia al espacio de usuario el contenido de msg.
+ *
+ * *offset es la posición del fichero:
+ *   - vale 0 en el primer read() tras abrir /dev/buffermod
+ *   - avanza con cada lectura
+ * Cuando ya se ha entregado todo el buffer devolvemos 0 para que cat
+ * termine (EOF). Como cada open() reinicia *offset a 0, dos cat seguidos
+ * devuelven el mismo contenido.
  */
 static ssize_t device_read(struct file *filp,	/* see include/linux/fs.h   */
                            char *buffer,	/* buffer to fill with data */
@@ -104,8 +143,11 @@ static ssize_t device_read(struct file *filp,	/* see include/linux/fs.h   */
 {
     
     int msg_len, bytes_to_read;
+
+    /* Bytes que quedan por entregar desde la posición actual. */
     msg_len = strlen(msg) - *offset;
 
+    /* Si ya hemos entregado todo el mensaje, EOF. */
     if(msg_len <= 0)
         return 0;
 
@@ -119,21 +161,37 @@ static ssize_t device_read(struct file *filp,	/* see include/linux/fs.h   */
 }
 
 /*
- * Called when a process writes to dev file: echo "hi" > /dev/chardev
+ * write(): reemplaza el contenido del buffer con los len bytes escritos.
+ *
+ * - len NO incluye el '\0': buff viene de write(2), no es una cadena C.
+ * - Necesitamos len + 1 bytes: len caracteres + terminador.
+ * - copy_from_user() es obligatorio porque buff es memoria de usuario.
+ * - Si no cabe en msg[] devolvemos -EFBIG.
+ * - Si la copia falla devolvemos -EFAULT.
  */
 static ssize_t
 device_write(struct file *filp, const char *buff, size_t len, loff_t * off)
 {
+    /*
+     * len debe ser menor que MAX_BYTES para que quepa también el '\0'.
+     * Si el usuario intenta escribir 512 bytes o más, devolvemos -EFBIG.
+     */
     if (len >= MAX_BYTES)
         return -EFBIG;
 
+    /* Copia segura desde el espacio de usuario al buffer del módulo. */
     if (copy_from_user(msg, buff, len))
         return -EFAULT;
 
+    /* write(2) no incluye el terminador: lo añadimos nosotros. */
     msg[len] = '\0';
     return len;
 }
 
+/*
+ * module_init/module_exit registran las funciones que el kernel ejecutará
+ * al cargar (insmod) y descargar (rmmod) el módulo.
+ */
 module_init(buffermod_init);
 module_exit(buffermod_exit);
 

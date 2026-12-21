@@ -23,42 +23,42 @@ export TEMP=gs://$PROJECT/tmp/
 # ---------------------------------------------------------------------------
 # 2. Trabajo EJ1: grep distribuido
 # ---------------------------------------------------------------------------
-python3 EJ1/1Beam.py --runner DataflowRunner \
-    --project $PROJECT --region $REGION \
-    --temp_location $TEMP --machine_type n2-standard-2 \
-    --input-file 'gs://cloudandbigdata/Gutenberg/*' \
-    --output-dir gs://$PROJECT/t3/ej1/output \
+python3 1Beam.py --runner DataflowRunner \
+    --project $GOOGLE_CLOUD_PROJECT --region europe-southwest1 \
+    --temp_location gs://$GOOGLE_CLOUD_PROJECT/tmp/ --machine_type n2-standard-2 \
+    --input-file gs://cloudandbigdata/Gutenberg/ \
+    --output-dir gs://$GOOGLE_CLOUD_PROJECT/t3/ej1/ \
     --word zoroaster
 
 
 # ---------------------------------------------------------------------------
 # 3. Trabajo EJ2: top 100 de recursos
 # ---------------------------------------------------------------------------
-python3 EJ2/2Beam.py --runner DataflowRunner \
-    --project $PROJECT --region $REGION \
-    --temp_location $TEMP --machine_type n2-standard-2 \
+python3 2Beam.py --runner DataflowRunner \
+    --project $GOOGLE_CLOUD_PROJECT --region europe-southwest1 \
+    --temp_location gs://$GOOGLE_CLOUD_PROJECT/tmp/ --machine_type n2-standard-2 \
     --input-file gs://cloudandbigdata/access_log \
-    --output-dir gs://$PROJECT/t3/ej2/output
+    --output-dir gs://$GOOGLE_CLOUD_PROJECT/t3/ej2/
 
 
 # ---------------------------------------------------------------------------
 # 4. Trabajo EJ3: minimo, maximo y cuenta por ASIN
 # ---------------------------------------------------------------------------
-python3 EJ3/3Beam.py --runner DataflowRunner \
-    --project $PROJECT --region $REGION \
-    --temp_location $TEMP --machine_type n2-standard-2 \
+python3 3Beam.py --runner DataflowRunner \
+    --project $GOOGLE_CLOUD_PROJECT --region europe-southwest1 \
+    --temp_location gs://$GOOGLE_CLOUD_PROJECT/tmp/ --machine_type n2-standard-2 \
     --input-file gs://cloudandbigdata/Kindle_Store.csv \
-    --output-dir gs://$PROJECT/t3/ej3/output
+    --output-dir gs://$GOOGLE_CLOUD_PROJECT/t3/ej3/
 
 
 # ---------------------------------------------------------------------------
 # 5. Trabajo EJ4: media e indice invertido
 # ---------------------------------------------------------------------------
-python3 EJ4/4Beam.py --runner DataflowRunner \
-    --project $PROJECT --region $REGION \
-    --temp_location $TEMP --machine_type n2-standard-2 \
+python3 4Beam.py --runner DataflowRunner \
+    --project $GOOGLE_CLOUD_PROJECT --region europe-southwest1 \
+    --temp_location gs://$GOOGLE_CLOUD_PROJECT/tmp/ --machine_type n2-standard-2 \
     --input-file gs://cloudandbigdata/ml-latest/ratings.csv \
-    --output-dir gs://$PROJECT/t3/ej4/output
+    --output-dir gs://$GOOGLE_CLOUD_PROJECT/t3/ej4/
 
 
 # ---------------------------------------------------------------------------

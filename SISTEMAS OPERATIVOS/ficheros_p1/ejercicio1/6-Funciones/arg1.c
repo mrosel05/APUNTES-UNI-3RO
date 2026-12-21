@@ -1,3 +1,10 @@
+/*
+ * Práctica 1 - Ejercicio 1.6: paso de parámetros por valor.
+ *
+ * Las estructuras se pasan por valor: sumC modifica su copia local de "a"
+ * y no la variable xc de main.
+ */
+
 #include <stdio.h>
 
 /* Structured data type */

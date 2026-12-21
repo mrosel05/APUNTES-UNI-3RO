@@ -1,3 +1,7 @@
+# Práctica 5.
+# Compila disco con pthreads y sin optimizaciones (-O0) para facilitar
+# la depuración de la sincronización.
+
 CC = gcc
 CFLAGS = -O0 -g -pthread
 LDFLAGS = -O0 -g -pthread

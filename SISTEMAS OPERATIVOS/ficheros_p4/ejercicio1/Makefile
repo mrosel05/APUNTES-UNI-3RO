@@ -1,3 +1,6 @@
+# Práctica 4 - Ejercicio 1.
+# Compila run_commands con avisos (-Wall) y permite make clean.
+
 SRC = run_commands.c
 BIN = $(SRC:%.c=%)
 OBJ = $(SRC:%.c=%.o)

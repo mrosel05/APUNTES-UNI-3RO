@@ -1,3 +1,12 @@
+/*
+ * Práctica 3 - Ejercicio 4: recorrido recursivo de directorios.
+ *
+ * Uso: ./espacio <fichero_o_directorio> [...]
+ * Suma los bloques de 512 bytes que ocupa cada fichero. Si encuentra un
+ * directorio, recorre su contenido con opendir()/readdir() y descarta
+ * las entradas "." y "..".
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -75,7 +84,8 @@ int main(int argc, char *argv[]){
 			fprintf(stderr, "failed to calculate de size in main\n");
 			exit(1);
 		}
-		printf("%ldK\t%s\n", size, argv[i]);
+		/* size es size_t: el modificador correcto es %zu. */
+		printf("%zuK\t%s\n", size, argv[i]);
 	}
 
 	return 0;

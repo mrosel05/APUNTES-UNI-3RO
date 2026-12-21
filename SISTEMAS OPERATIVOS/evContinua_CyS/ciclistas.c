@@ -1,3 +1,17 @@
+/*
+ * Evaluación continua: comunicación y sincronización con hilos.
+ *
+ * Uso: ./ciclistas <N_ciclistas> <M_etapas>
+ * Crea N hilos. Cada ciclista corre M etapas, pero ninguno empieza una
+ * etapa nueva hasta que todos han terminado la anterior (barrera).
+ *
+ * Sincronización:
+ *   - m protege ciclistasEsperando y etapaActual.
+ *   - listos despierta a los ciclistas cuando cambia la etapa.
+ *   - la condición "etapa == etapaActual" evita que un hilo que se
+ *     despierta tarde se quede esperando en la barrera siguiente.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
@@ -12,17 +26,23 @@ pthread_cond_t listos = PTHREAD_COND_INITIALIZER;
 
 void correr_etapa(int id, int etapa){
     printf("Ciclista %d recorre la etapa %d\n", id, etapa);
+	/* Tiempo variable para que los hilos no terminen a la vez. */
 	sleep((rand() % 3) + 1);
     printf("Ciclista %d acabó la etapa %d\n", id, etapa);
 }
 
 void esperar_fin_de_etapa(int etapa){
     pthread_mutex_lock(&m);
+    /* Cada ciclista anota que ha terminado su etapa. */
     ciclistasEsperando++;
 
+    /* Espera hasta que hayan llegado todos (barrera) o hasta que la etapa
+     * ya haya avanzado (un hilo que se despertó tarde no debe esperar otra vez). */
     while(ciclistasEsperando < N && etapa == etapaActual)
         pthread_cond_wait(&listos, &m);
 
+    /* El último en llegar reinicia el contador, avanza la etapa y despierta
+     * a todos los que estaban esperando. */
     if(ciclistasEsperando == N){
         ciclistasEsperando = 0;
         etapaActual++;
@@ -66,6 +86,7 @@ int main(int argc, char* argv[]){
     }
 
     for (int i = 0; i < N; i++) {
+        /* ids[i] es estable: cada hilo recibe la dirección de su entero. */
         ids[i] = i;
         if (pthread_create(&hilos[i], NULL, ciclista, &ids[i]) != 0) {
             perror("pthread_create");

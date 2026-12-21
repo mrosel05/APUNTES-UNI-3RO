@@ -1,3 +1,6 @@
+# Práctica 4 - Ejercicio 4.
+# Compila los .c del directorio y elimina output.txt en make clean.
+
 SRC = $(wildcard *.c)
 TARGETS = $(SRC:%.c=%)
 

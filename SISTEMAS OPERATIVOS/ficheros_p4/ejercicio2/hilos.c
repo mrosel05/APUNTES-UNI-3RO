@@ -1,3 +1,13 @@
+/*
+ * Práctica 4 - Ejercicio 2: creación y paso de parámetros a hilos.
+ *
+ * Crea 10 hilos. Cada uno recibe un struct con su número y su prioridad
+ * ('P' para pares, 'N' para impares). El hilo copia los datos, libera la
+ * memoria del argumento e imprime su identificador.
+ *
+ * Compilar con -pthread (ya incluido en el Makefile).
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <pthread.h>
@@ -13,9 +23,14 @@ void *thread_usuario(void *arg){
 	int nh = arg1->numHilo;
 	int prio = arg1->prioridad;
 	pthread_t self = pthread_self();
+	/* Cada hilo libera su propio argumento: main no debe usarlo. */
 	free(arg1);
 
-	printf("%u. ID=%ld\tprioridad=%c\n", nh, (unsigned long)self, prio);
+	printf("%d. ID=%lu\tprioridad=%c\n", nh, (unsigned long)self, prio);
+
+	/* El valor de retorno del hilo es un void*; NULL indica terminación
+	 * normal. */
+	return NULL;
 }
 
 int main(int argc, char* argv[]){

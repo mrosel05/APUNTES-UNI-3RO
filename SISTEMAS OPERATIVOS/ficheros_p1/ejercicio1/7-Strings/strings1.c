@@ -1,3 +1,11 @@
+/*
+ * Práctica 1 - Ejercicio 1.7: cadenas de caracteres.
+ *
+ * Muestra arrays de char, punteros a char, strlen() y sizeof(). Contiene
+ * errores intencionados (por ejemplo, usar msg sin inicializar) que el
+ * enunciado pide localizar y comentar.
+ */
+
 #include <stdio.h>
 #include <string.h>
 

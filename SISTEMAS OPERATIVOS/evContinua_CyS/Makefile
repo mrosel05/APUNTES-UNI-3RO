@@ -1,3 +1,6 @@
+# Evaluación continua.
+# Compila ciclistas con pthreads y sin optimizaciones (-O0).
+
 CC = gcc
 CFLAGS = -O0 -g -pthread
 LDFLAGS = -O0 -g -pthread

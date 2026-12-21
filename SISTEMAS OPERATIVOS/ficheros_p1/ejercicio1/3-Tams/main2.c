@@ -1,3 +1,14 @@
+/*
+ * Práctica 1 - Ejercicio 1.3: tamaño de variables, arrays y punteros.
+ *
+ * CÓDIGO DE PARTIDA CON UN ERROR INTENCIONADO:
+ *   int array2[a];
+ * no compila porque el tamaño de un array global debe ser una expresión
+ * constante; "a" es una variable. El ejercicio pide detectarlo y corregirlo.
+ *
+ * Si se corrige, compilar con: gcc -g -Wall main2.c -o main2
+ */
+
 #include <stdio.h>
 
 
@@ -10,6 +21,10 @@ char x;
 char* pc;
 
 int array1[ARRAY_SIZE];
+/* ERROR: "a" es una variable, no una constante. El tamaño de un array
+ * global debe conocerse en tiempo de compilación. Por eso este fichero
+ * no compila tal cual.
+ */
 int array2[a];
 
 char* str1    = "STRING OF CHARACTERS";

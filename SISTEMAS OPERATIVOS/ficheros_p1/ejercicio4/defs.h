@@ -1,3 +1,8 @@
+/*
+ * Práctica 1 - Ejercicio 4: estructura de una entrada de /etc/passwd y
+ * opciones de salida del programa show-passwd.
+ */
+
 #ifndef DEFS_H
 #define DEFS_H
 

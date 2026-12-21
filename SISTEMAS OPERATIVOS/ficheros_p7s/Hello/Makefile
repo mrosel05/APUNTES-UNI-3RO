@@ -1,3 +1,5 @@
+# Práctica 7 - Ejercicio 1: módulo hello.
+# obj-m indica a kbuild qué objeto debe convertir en módulo (.ko).
 obj-m += hello.o
 
 all:

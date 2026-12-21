@@ -1,3 +1,13 @@
+/*
+ * Práctica 1 - Ejercicio 3: procesado de opciones con getopt().
+ *
+ * Uso: ./getopt [-h] [-e] [-l longitud] titulo
+ *   -h  muestra la ayuda
+ *   -e  imprime pares en vez de impares
+ *   -l  número de elementos de la secuencia
+ * El título es obligatorio y se obtiene con argv[optind].
+ */
+
 #include <stdio.h>
 #include <unistd.h> 
 #include <stdlib.h> 
@@ -15,24 +25,24 @@ void usage() {
 	printf("\n\toptions:\n");
 	printf("\t\t-h: display this help message\n");
 	printf("\t\t-e: print even numbers instead of odd  (default)\n");
-	printf("\t\t-l lenght: lenght of the sequence to be printed\n");
+	printf("\t\t-l length: length of the sequence to be printed\n");
 	printf("\t\ttitle: name of the sequence to be printed\n");
 }
 
 /**
  * @brief  Prints a sequence of odd or even numbers in stdout
  *
- * @param lenght
+ * @param length
  * @param type
  * @param title
  **/
-void display_numbers ( int lenght, parity_t type, char * title) {
+void display_numbers ( int length, parity_t type, char * title) {
 	
 	int i,n;
 	int first = (type == ODD )? 1 : 2;
 	
 	printf("Title: %s\n",title);
-	for (i=0,n=first; i<lenght; i++,n+=2) {
+	for (i=0,n=first; i<length; i++,n+=2) {
 		printf("%d ",n);
 	}
 	printf("\n");
@@ -47,25 +57,29 @@ int main(int argc, char *argv[])
 
 	progname = argv[0];
 
-	/* Initialize default values for options */
+	/* Valores por defecto: impares y longitud 10. */
 	options.par_mode = ODD;
-	options.lenght= 10;
+	options.length= 10;
 	options.title = NULL;
 
-	/* Parse command-line options */
+	/* "hl:e": -h y -e no llevan argumento; -l sí lo lleva (los dos puntos).
+	 * getopt() devuelve la letra de la opción o -1 cuando no quedan. */
 	while((opt = getopt(argc, argv, "hl:e")) != -1) {
 		switch(opt) {
 		case 'h':
 			usage();
 			exit(0);
 		case 'l':
+			/* optarg apunta al texto que sigue a -l. strtol() lo convierte
+			 * a entero y deja en "extra" el primer carácter no numérico.
+			 * Si extra apunta al '\0', toda la cadena era un número. */
 			char * num = optarg;
 			char * extra;
 			long int aux = strtol(num, &extra, 10);
 			if (*extra == '\0') 
-				options.lenght = aux;
+				options.length = aux;
 			else{
-				fprintf(stderr, "Invalid lenght\n");
+				fprintf(stderr, "Invalid length\n");
 				exit(EXIT_FAILURE);
 			} 
 			break;
@@ -77,7 +91,8 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	/* There should be one extra argument (the title of the sequence) */
+	/* getopt() deja en optind el índice del primer argumento que no es
+	 * una opción. Ese argumento es el título obligatorio. */
 	if (optind >= argc) {
 		fprintf(stderr, "Invalid title\n");
 		usage();
@@ -88,6 +103,6 @@ int main(int argc, char *argv[])
 	options.title = argv[optind];
 
     /* Call display_numbers */
-	display_numbers (options.lenght, options.par_mode, options.title);
+	display_numbers (options.length, options.par_mode, options.title);
 	return 0;
 }

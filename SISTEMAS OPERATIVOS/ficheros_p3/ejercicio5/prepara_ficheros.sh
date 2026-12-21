@@ -1,4 +1,16 @@
 #!/bin/bash
+#
+# Práctica 3 - Ejercicio 5: administración de ficheros y directorios.
+#
+# Uso: ./prepara_ficheros.sh <directorio>
+#
+# Crea (o vacía) el directorio indicado y genera:
+#   subdir/    directorio
+#   fichero1   fichero regular vacío
+#   fichero2   fichero regular con 10 caracteres
+#   enlaceS    enlace simbólico a fichero2
+#   enlaceH    enlace duro a fichero2
+# Después muestra los atributos de todo con stat.
 
 if [ $# -ne 1 ]; then
     echo "Uso: $0 directorio"
@@ -7,21 +19,23 @@ fi
 
 DIR="$1"
 
+# Si el directorio existe, borramos todo su contenido, incluidos los
+# ficheros ocultos (por eso no usamos simplemente "rm -rf *").
 if [ -d "$DIR" ]; then
-    cd "$DIR" || exit 1
-    rm -rf *
-
+    find "$DIR" -mindepth 1 -delete
 else
-    mkdir "$DIR"
-    cd "$DIR" || exit 1
+    mkdir -p "$DIR"
 fi
 
-mkdir subdir 
-touch fichero1
-echo "0123456789" > fichero2
-ln -s fichero2 enlaceS
-ln fichero2 enlaceH
+cd "$DIR" || exit 1
 
+mkdir subdir          # directorio vacío
+touch fichero1        # fichero regular sin contenido
+echo "0123456789" > fichero2   # 10 caracteres + '\n' = 11 bytes
+ln -s fichero2 enlaceS         # enlace simbólico
+ln fichero2 enlaceH            # enlace duro: comparte inodo con fichero2
+
+# Muestra tamaño, bloques, inodo, enlaces, permisos y fechas de cada entrada.
 stat *
 
 #Preguntas:  

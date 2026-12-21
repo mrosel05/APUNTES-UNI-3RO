@@ -1,3 +1,6 @@
+# Práctica 4 - Ejercicio 2.
+# Compila los .c del directorio con soporte de pthreads.
+
 SRC = $(wildcard *.c)
 TARGETS = $(SRC:%.c=%)
 

@@ -1,3 +1,12 @@
+/*
+ * Práctica 3 - Ejercicio 3: desplazamiento dentro de un fichero.
+ *
+ * Uso: ./mostrar [-n N] [-e] <fichero>
+ *   -n N  número de bytes
+ *   -e    muestra los N últimos bytes (si no, salta los N primeros)
+ * Usa lseek() para colocar el marcador antes de leer byte a byte.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -52,5 +61,6 @@ int main(int argc, char *argv[]){
 
 	mostrar(fdi);
 
+	close(fdi);
 	return 0;
 }

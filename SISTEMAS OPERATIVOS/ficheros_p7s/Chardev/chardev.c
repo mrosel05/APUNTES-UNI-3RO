@@ -1,6 +1,29 @@
 /*
- *  chardev.c: Creates a read-only char device that says how many times
- *  you've read from the dev file
+ * chardev.c - Dispositivo de caracteres de solo lectura.
+ *
+ * Cada open() prepara un mensaje con el número de veces que se ha abierto
+ * el dispositivo; cada read() va entregando ese mensaje y write() devuelve
+ * -EPERM.
+ *
+ * Compilación:
+ *   make
+ *
+ * Carga:
+ *   sudo insmod chardev.ko
+ *
+ * Crear el fichero de dispositivo:
+ *   sudo dmesg | tail
+ *   // el log indica: "I was assigned major number N..."
+ *   sudo mknod -m 666 /dev/chardev c <major> 0
+ *
+ * Prueba:
+ *   cat /dev/chardev          // "I already told you 0 times Hello world!"
+ *   cat /dev/chardev          // "I already told you 1 times Hello world!"
+ *   echo hola > /dev/chardev  // falla: write devuelve -EPERM
+ *
+ * Limpieza:
+ *   sudo rm /dev/chardev
+ *   sudo rmmod chardev
  */
 
 #include <linux/kernel.h>
@@ -11,7 +34,8 @@
 #include <linux/cdev.h>
 
 /*
- *  Prototypes
+ * Prototipos de las operaciones del dispositivo. Coinciden con los campos
+ * de struct file_operations que se rellenan más abajo.
  */
 static int device_open(struct inode *, struct file *);
 static int device_release(struct inode *, struct file *);
@@ -23,7 +47,8 @@ static ssize_t device_write(struct file *, const char *, size_t, loff_t *);
 #define BUF_LEN 80		/* Max length of the message from the device */
 
 /*
- * Global variables are declared as static, so are global within the file.
+ * Variables globales del módulo (static: visibles solo en este fichero).
+ * start guarda el par (major, minor) asignado por el kernel.
  */
 
 static dev_t start;
@@ -49,7 +74,10 @@ static struct file_operations fops = {
 };
 
 /*
- * This function is called when the module is loaded
+ * Se ejecuta al cargar el módulo (insmod).
+ *   1. Reserva un rango de números major/minor.
+ *   2. Crea y registra la estructura cdev con sus operaciones.
+ *   3. Imprime en el log el comando mknod que debe ejecutar el usuario.
  */
 static int chardev_init(void)
 {
@@ -92,7 +120,8 @@ static int chardev_init(void)
 }
 
 /*
- * This function is called when the module is unloaded
+ * Se ejecuta al descargar el módulo (rmmod). El orden de limpieza es el
+ * inverso al de creación: primero el cdev y después el rango major/minor.
  */
 static void chardev_exit(void)
 {
@@ -107,8 +136,10 @@ static void chardev_exit(void)
 }
 
 /*
- * Called when a process tries to open the device file, like
- * "cat /dev/chardev"
+ * open(): se ejecuta cada vez que un proceso abre /dev/chardev.
+ * - Device_Open evita que dos procesos usen el dispositivo a la vez.
+ * - Cada apertura genera un mensaje nuevo e incrementa el contador.
+ * - msg_Ptr se reinicia para que la primera lectura empiece por el principio.
  */
 static int device_open(struct inode *inode, struct file *file)
 {
@@ -127,7 +158,8 @@ static int device_open(struct inode *inode, struct file *file)
 }
 
 /*
- * Called when a process closes the device file.
+ * release(): se ejecuta al cerrar el dispositivo (close).
+ * Libera la marca Device_Open para permitir la siguiente apertura.
  */
 static int device_release(struct inode *inode, struct file *file)
 {
@@ -137,8 +169,9 @@ static int device_release(struct inode *inode, struct file *file)
 }
 
 /*
- * Called when a process, which already opened the dev file, attempts to
- * read from it.
+ * read(): entrega al espacio de usuario los bytes del mensaje.
+ * msg_Ptr avanza tras cada lectura; cuando llega al '\0' devolvemos 0,
+ * que es la marca de fin de fichero que espera cat.
  */
 static ssize_t device_read(struct file *filp,	/* see include/linux/fs.h   */
                            char *buffer,	/* buffer to fill with data */
@@ -146,42 +179,41 @@ static ssize_t device_read(struct file *filp,	/* see include/linux/fs.h   */
                            loff_t * offset)
 {
     /*
-     * Number of bytes actually written to the buffer
+     * Número máximo de bytes que el usuario ha pedido en esta lectura.
      */
     int bytes_to_read = length;
 
     /*
-     * If we're at the end of the message,
-     * return 0 -> end of file
+     * Si ya hemos llegado al '\0', devolvemos 0 (fin de fichero).
+     * Sin esto, cat no terminaría nunca.
      */
     if (*msg_Ptr == 0)
         return 0;
 
-    /* Make sure we don't read more chars than
-     * those remaining to read
-    	 */
+    /* No leer más allá del final del mensaje. */
     if (bytes_to_read > strlen(msg_Ptr))
         bytes_to_read=strlen(msg_Ptr);
 
     /*
-     * Actually transfer the data onto the userspace buffer.
-     * For this task we use copy_to_user() due to security issues
+     * Copiamos al buffer de usuario con copy_to_user(), nunca con memcpy:
+     * buffer es una dirección del espacio de usuario y puede no ser válida.
      */
     if (copy_to_user(buffer,msg_Ptr,bytes_to_read))
         return -EFAULT;
 
-    /* Update the pointer for the next read operation */
+    /* Avanzamos el puntero para la siguiente lectura. */
     msg_Ptr+=bytes_to_read;
 
     /*
-     * The read operation returns the actual number of bytes
-     * we copied  in the user's buffer
+     * read() devuelve el número real de bytes copiados. cat volverá a
+     * llamar a read() hasta que devolvamos 0.
      */
     return bytes_to_read;
 }
 
 /*
- * Called when a process writes to dev file: echo "hi" > /dev/chardev
+ * write(): este dispositivo es de solo lectura. Devolvemos -EPERM y el
+ * kernel hace que la escritura del usuario falle con "Operación no permitida".
  */
 static ssize_t
 device_write(struct file *filp, const char *buff, size_t len, loff_t * off)
@@ -190,6 +222,10 @@ device_write(struct file *filp, const char *buff, size_t len, loff_t * off)
     return -EPERM;
 }
 
+/*
+ * module_init/module_exit registran las funciones que el kernel ejecutará
+ * al cargar (insmod) y descargar (rmmod) el módulo.
+ */
 module_init(chardev_init);
 module_exit(chardev_exit);
 

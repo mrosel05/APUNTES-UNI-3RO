@@ -1,3 +1,11 @@
+/*
+ * Práctica 1 - Ejercicio 1.5: punteros y memoria dinámica.
+ *
+ * Muestra la pérdida de la referencia a un bloque de malloc() al reasignar
+ * el puntero, y el posterior free() de una dirección que ya no es la
+ * reservada.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 

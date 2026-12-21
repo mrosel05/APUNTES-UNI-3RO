@@ -1,3 +1,11 @@
+/*
+ * Práctica 2 - Ejercicio 1: lectura y escritura byte a byte.
+ *
+ * Uso: ./show_file <fichero>
+ * Abre el fichero, lee un byte con fread() y lo escribe en stdout con
+ * fwrite(). Sustituye la versión original basada en getc()/putc().
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <err.h>
@@ -25,7 +33,7 @@ int main(int argc, char* argv[]) {
 
 		if (ret==0){
 			fclose(file);
-			err(3,"putc() failed!!");
+			err(3,"fwrite() failed!!");
 		}
 	}
 

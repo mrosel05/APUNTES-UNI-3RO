@@ -1,3 +1,13 @@
+/*
+ * Práctica 3 - Ejercicio 2: copia de enlaces simbólicos.
+ *
+ * Uso: ./copy2 <origen> <destino>
+ * Con lstat() distingue fichero regular, enlace simbólico y otros tipos.
+ * - Regular: copia el contenido.
+ * - Enlace: crea otro enlace que apunta a la misma ruta.
+ * - Otro tipo: muestra un error y termina.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -38,10 +48,27 @@ void copy_link(char *orig, char *dest){
 
 	int size = buffer.st_size + 1;
 	char* route = (char*) malloc(size);
-	readlink(orig, route, size);
-	route[size - 1] = '\0';
+	if(route == NULL){
+		fprintf(stderr, "Unable to allocate memory\n");
+		exit(1);
+	}
 
-	symlink(route, dest);
+	/* readlink() no añade '\0'; guardamos cuántos bytes se copiaron. */
+	ssize_t n = readlink(orig, route, size - 1);
+	if(n < 0){
+		perror("readlink");
+		free(route);
+		exit(1);
+	}
+	route[n] = '\0';
+
+	if(symlink(route, dest) < 0){
+		perror("symlink");
+		free(route);
+		exit(1);
+	}
+
+	free(route);
 }
 
 int main(int argc, char *argv[]){
@@ -60,6 +87,12 @@ int main(int argc, char *argv[]){
 		copy_link(argv[1], argv[2]);
 	else if((buffer.st_mode & S_IFMT) == S_IFREG) 
 		copy_regular(argv[1], argv[2]);
+	else{
+		/* Ni fichero regular ni enlace simbólico: el enunciado pide
+		 * avisar y terminar. */
+		fprintf(stderr, "%s is not a regular file nor a symbolic link\n", argv[1]);
+		exit(1);
+	}
 	
 	return 0;
 }

@@ -1,3 +1,11 @@
+/*
+ * Práctica 2 - Ejercicio 2: escritura de cadenas terminadas en '\0'.
+ *
+ * Uso: ./write_strings <fichero> <cadena1> [cadena2 ...]
+ * Escribe cada argumento incluyendo su carácter terminador. Si el fichero
+ * existe, se reescribe.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

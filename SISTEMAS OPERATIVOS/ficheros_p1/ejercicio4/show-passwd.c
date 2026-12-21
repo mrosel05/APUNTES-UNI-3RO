@@ -1,3 +1,16 @@
+/*
+ * Práctica 1 - Ejercicio 4: lectura y parseo de /etc/passwd.
+ *
+ * Uso: ./show-passwd [-h] [-v] [-p] [-c] [-i fichero_entrada] [-o fichero_salida]
+ *   -v  salida detallada (por defecto)
+ *   -p  salida con campos separados por '|'
+ *   -c  salida CSV
+ *   -i  fichero de entrada alternativo a /etc/passwd
+ *   -o  fichero de salida alternativo a stdout
+ *
+ * Usa fgets(), strsep(), sscanf() y strdup() para separar y copiar campos.
+ */
+
 #include <stdio.h>
 #include <unistd.h> /* for getopt() */
 #include <stdlib.h> /* for EXIT_SUCCESS, EXIT_FAILURE */
@@ -80,6 +93,8 @@ passwd_entry_t* parse_passwd(struct options* options, int* nr_entries)
 		token_id=LOGIN_NAME_IDX;
 		cur_entry=&entries[entry_idx];
 
+		/* strsep() va partiendo la línea por ':' y avanza lineptr.
+		 * Cada iteración procesa un campo distinto de la entrada. */
 		while((token = strsep(&lineptr, ":"))!=NULL) {
 			switch(token_id) {
 			case LOGIN_NAME_IDX:

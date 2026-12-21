@@ -1,3 +1,14 @@
+/*
+ * Práctica 1 - Ejercicio 1.2: herramienta make.
+ *
+ * Programa principal del proyecto. Usa auxiliar.c y la variable global pi.
+ * Compilar con: make
+ * Limpiar con:  make clean
+ *
+ * Nota: en el makefile, LIBS = -lm está comentado a propósito en el
+ * enunciado para observar el error de enlazado.
+ */
+
 #include "auxiliar.h"
 #include <stdio.h>
 

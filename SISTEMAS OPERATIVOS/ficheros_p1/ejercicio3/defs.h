@@ -1,3 +1,7 @@
+/*
+ * Práctica 1 - Ejercicio 3: tipos y opciones del programa getopt.
+ */
+
 /**
  * Output modes supported by the program
  */
@@ -13,5 +17,5 @@ typedef enum {
 struct options {
 	char* title;
 	parity_t par_mode;
-	int lenght;
+	int length;
 };

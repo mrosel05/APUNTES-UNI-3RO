@@ -1,3 +1,10 @@
+/*
+ * Práctica 1 - Ejercicio 1.3: tamaño de variables y printf.
+ *
+ * Muestra cómo un mismo byte se interpreta de forma distinta según el
+ * modificador de formato (%d, %c) y el tamaño de los tipos básicos.
+ */
+
 #include <stdio.h>
 
 char a = 122;

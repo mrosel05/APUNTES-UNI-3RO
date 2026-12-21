@@ -1,3 +1,6 @@
+# Práctica 4 - Ejercicio 3.
+# Compila los .c del directorio y permite make clean.
+
 SRC = $(wildcard *.c)
 TARGETS = $(SRC:%.c=%)
 

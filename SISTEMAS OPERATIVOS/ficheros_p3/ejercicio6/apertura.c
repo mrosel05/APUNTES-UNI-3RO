@@ -1,3 +1,14 @@
+/*
+ * Práctica 3 - Ejercicio 6: permisos y modos de apertura.
+ *
+ * Uso: ./apertura -f <fichero> [-r] [-w]
+ *   -f  fichero obligatorio
+ *   -r  abrir para lectura
+ *   -w  abrir para escritura
+ * Intenta una escritura y una lectura para comprobar qué operaciones
+ * permite el modo de apertura elegido.
+ */
+
 #include <stdio.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -16,6 +27,9 @@ int main(int argc, char* argv[]){
             case 'f': fichero = optarg; break;
             case 'r': lectura = 1; break;
             case 'w': escritura = 1; break;
+            default:
+                fprintf(stderr, "Opcion no valida\n");
+                exit(1);
         }
     }
 
@@ -44,13 +58,19 @@ int main(int argc, char* argv[]){
         fprintf(stderr, "Error al escribir\n");
     }
 
+    /* Tras write() el offset está al final del fichero. Sin reposicionarlo,
+     * read() devolvería 0 (EOF) y no probaría realmente la lectura. */
+    if(lseek(fd, 0, SEEK_SET) < 0){
+        perror("lseek");
+    }
+
     char buffer2[20];
     if(read(fd, buffer2, 20) < 0) {
         fprintf(stderr, "Error al leer\n");
     }
 
-
     close(fd);
+    return 0;
 }
 
 /*

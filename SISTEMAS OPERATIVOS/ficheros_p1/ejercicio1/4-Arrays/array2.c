@@ -1,3 +1,11 @@
+/*
+ * Práctica 1 - Ejercicio 1.4: copia de arrays.
+ *
+ * CÓDIGO DE PARTIDA CON UN ERROR INTENCIONADO:
+ * copyArray() hace "dst = src", que solo cambia el puntero local. No copia
+ * los elementos. El ejercicio pide implementar la copia correcta.
+ */
+
 #include <stdio.h>
 
 #define N 10
@@ -15,6 +23,10 @@ void imprimeArray(int v[],int size)
 // function that copies the contents of a source array in a destination array
 void copyArray(int src[],int dst[],int size)
 {
+ 	/* ERROR: esto solo cambia el puntero local dst. No copia los elementos.
+ 	 * La versión correcta sería:
+ 	 *     for (int i = 0; i < size; i++) dst[i] = src[i];
+ 	 */
  	dst = src;
 }
 

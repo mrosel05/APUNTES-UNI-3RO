@@ -1,3 +1,11 @@
+/*
+ * Práctica 1 - Ejercicio 1.4: arrays como parámetros.
+ *
+ * Muestra que un array pasado a una función se convierte en un puntero:
+ * sizeof() dentro de la función devuelve el tamaño del puntero, no el del
+ * array original. Por eso init_array necesita el parámetro size.
+ */
+
 #include <stdio.h>
 
 #define N 5

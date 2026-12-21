@@ -1,3 +1,10 @@
+/*
+ * Práctica 1 - Ejercicio 1.5: punteros y memoria dinámica.
+ *
+ * Muestra malloc(), el acceso mediante índice y mediante aritmética de
+ * punteros, y un uso de memoria después de free().
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 

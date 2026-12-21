@@ -1,3 +1,15 @@
+/*
+ * Práctica 4 - Ejercicio 1: creación de procesos y ejecución de comandos.
+ *
+ * Uso: ./run_commands -x "<comando>" | -s <fichero> [-b]
+ *   -x  lanza un comando y espera su terminación
+ *   -s  ejecuta los comandos de un fichero, uno por línea
+ *   -b  solo con -s: lanza todos sin esperar y espera al final
+ *
+ * parse_command() construye el argv que necesita execvp(); launch_command()
+ * crea el hijo con fork() y ejecuta el comando.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +29,10 @@ pid_t launch_command(char** argv){
     }
     if(id == 0){
         execvp(argv[0], argv);
-        exit(0);
+        /* Si execvp() vuelve es que ha fallado. Hay que salir con error:
+         * exit(0) haría creer al padre que el comando terminó bien. */
+        perror("execvp");
+        _exit(EXIT_FAILURE);
     }
 
     return id;
@@ -35,12 +50,18 @@ void process_command(char* command, int allAtOnce, pid_t pids[], int *num_comman
     pid_t id = launch_command(cmd_argv);
     free_argv(cmd_argv);
     if(allAtOnce){
+        if(*num_commands >= 100){
+            fprintf(stderr, "Too many commands (max 100)\n");
+            exit(1);
+        }
         pids[*num_commands] = id;
         (*num_commands)++;
     }else{
         int status;
         waitpid(id, &status, 0);
-        printf("@@ Command #%d terminated (pid: %d, status: %d)\n",*num_commands,id,WEXITSTATUS(status));
+        /* Se imprime el estado crudo de wait(): para un comando que termina
+         * con código 1 vale 256 (1 << 8), como muestra el enunciado. */
+        printf("@@ Command #%d terminated (pid: %d, status: %d)\n",*num_commands,id,status);
         (*num_commands)++;
     } 
 }
@@ -140,7 +161,7 @@ int main(int argc, char *argv[]) {
     }
 
     if(command == NULL && filename == NULL){
-        perror("Give a command or a filename");
+        fprintf(stderr, "Give a command or a filename\n");
         exit(1);
     }
 
@@ -159,15 +180,16 @@ int main(int argc, char *argv[]) {
 
             while ((finished = wait(&status)) > 0) {
                 int command_number = -1;
+                /* Buscamos a qué comando corresponde el PID que terminó. */
                 for (int i = 0; i < num_commands; i++) {
                     if (pids[i] == finished) {
                         command_number = i;
                         break;
                     }
-                
-                    printf("@@ Command #%d terminated (pid: %d, status: %d)\n",
-                        command_number,finished,WEXITSTATUS(status));
                 }
+                /* El mensaje va FUERA del for: una sola línea por hijo. */
+                printf("@@ Command #%d terminated (pid: %d, status: %d)\n",
+                    command_number,finished,status);
             } 
         }
     }
